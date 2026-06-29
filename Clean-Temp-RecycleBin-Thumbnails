@@ -1,0 +1,78 @@
+@echo off
+:: Cleans-Temp-RecyleBin-Thumbnails 
+:: --- AUTO RUN AS ADMINISTRATOR ---
+>nul 2>&1 "%SYSTEMROOT%\system32\cacls.exe" "%SYSTEMROOT%\system32\config\system"
+if '%errorlevel%' NEQ '0' (
+echo Requesting Administrative Privileges...
+echo Set UAC = CreateObject^("Shell.Application"^) > "%temp%\getadmin.vbs"
+echo UAC.ShellExecute "%~s0", "", "", "runas", 1 >> "%temp%\getadmin.vbs"
+"%temp%\getadmin.vbs"
+exit /B
+)
+if exist "%temp%\getadmin.vbs" ( del "%temp%\getadmin.vbs" )
+pushd "%CD%"
+CD /D "%~dp0"
+title System Sanitizer Tool
+echo ===================================================
+echo   SYSTEM CLEANUP IN PROGRESS
+echo ===================================================
+echo Checking current System Temp Folder Size...
+powershell -Command "$size = (Get-ChildItem %WINDIR%\Temp -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; if ($size) { $gb = [Math]::Round($size / 1GB, 2); Write-Output \"$gb GB\" } else { Write-Output \"0 GB\" }"
+echo.
+echo Purging Excel cache, log dumps, and system debris...
+del /q /f /s %WINDIR%\Temp\*.* >nul 2>&1
+rd /s /q "%temp%\OfficeBackupTemp" >nul 2>&1
+echo.
+@echo off
+:: --- AUTO RUN AS ADMINISTRATOR ---
+>nul 2>&1 "%SYSTEMROOT%\system32\cacls.exe" "%SYSTEMROOT%\system32\config\system"
+if '%errorlevel%' NEQ '0' (
+echo Requesting Administrative Privileges...
+echo Set UAC = CreateObject^("Shell.Application"^) > "%temp%\getadmin.vbs"
+echo UAC.ShellExecute "%~s0", "", "", "runas", 1 >> "%temp%\getadmin.vbs"
+"%temp%\getadmin.vbs"
+exit /B
+)
+if exist "%temp%\getadmin.vbs" ( del "%temp%\getadmin.vbs" )
+pushd "%CD%"
+CD /D "%~dp0"
+title System Sanitizer Tool
+echo ===================================================
+echo   SYSTEM CLEANUP IN PROGRESS
+echo ===================================================
+echo Checking current System Temp Folder Size...
+powershell -Command "$size = (Get-ChildItem %WINDIR%\Temp -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; if ($size) { $gb = [Math]::Round($size / 1GB, 2); Write-Output \"$gb GB\" } else { Write-Output \"0 GB\" }"
+echo.
+echo Purging Excel cache, log dumps, and system debris...
+del /q /f /s %WINDIR%\Temp\*.* >nul 2>&1
+rd /s /q "%temp%\OfficeBackupTemp" >nul 2>&1
+echo.
+echo Emptying the system Recycle Bin...
+powershell -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue"
+echo.
+echo ===================================================
+echo   SUCCESS! DRIVE IS CLEAN AND SPOTLESS
+echo ===================================================
+:: added thunbnails
+:: ... your existing code up to Recycle Bin ...
+echo.
+echo ===================================================
+echo   SUCCESS! DRIVE IS CLEAN AND SPOTLESS
+echo ===================================================
+echo Clearing Thumbnail and Icon Cache...
+taskkill /f /im explorer.exe >nul 2>&1
+timeout /t 2 /nobreak >nul
+DEL /F /S /Q /A "%LocalAppData%\Microsoft\Windows\Explorer\thumbcache_*.db" >nul 2>&1
+DEL /F /S /Q /A "%LocalAppData%\Microsoft\Windows\Explorer\iconcache_*.db" >nul 2>&1
+DEL /F /Q "%LocalAppData%\IconCache.db" >nul 2>&1
+timeout /t 2 /nobreak >nul
+start explorer.exe
+echo Thumbnail cache cleared successfully.
+echo.
+echo Opening your freshly cleaned directories now...
+echo.
+:: Pop open the empty folders live for visual proof
+start explorer.exe shell:RecycleBinFolder
+start explorer.exe %WINDIR%\Temp
+echo System sanitized successfully.
+:: pause
